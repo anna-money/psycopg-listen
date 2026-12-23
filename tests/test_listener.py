@@ -212,7 +212,13 @@ async def test_reconnect(
     handler = Handler()
     proxy = await tcp_proxy(unused_port(), pg_14.host, pg_14.port)
     listener = psycopg_listen.NotificationListener(
-        psycopg_listen.connect_func(**{**conninfo(pg_14), "host": proxy.src_host, "port": proxy.src_port})
+        psycopg_listen.connect_func(
+            host=proxy.src_host,
+            port=proxy.src_port,
+            user=pg_14.user,
+            password=pg_14.password,
+            dbname=pg_14.database,
+        )
     )
 
     listener_task = asyncio.create_task(listener.run({"simple": handler.handle}, notification_timeout=1))
